@@ -1,0 +1,33 @@
+# Type-check, lint and build on every push to main and every pull request.
+#
+# `typecheck` also checks the files in content/, so a missing field or a
+# misspelled layout fails here instead of on the live site.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Types, including the content files
+        run: npm run typecheck
+
+      - name: Lint
+        run: npx eslint .
+
+      - name: Build
+        run: npm run build
